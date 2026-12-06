@@ -8,4 +8,4 @@ func _ready() -> void:
 	$VideoStreamPlayer.play()
 	
 	#await get_tree().create_timer(1.0).timeout
-	#$VideoStreamPlayer.stream_position = 100.0
+	#$VideoStreamPlayer.stream_position = 50.0
