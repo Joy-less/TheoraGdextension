@@ -299,8 +299,6 @@ Error theora_gdextension::MovieWriterTheoraExt::_write_frame(const Ref<Image> &p
 	push_audio(static_cast<const int32_t *>(p_audio_frame_block));
 	push_video(p_frame_image);
 
-	print_line("hi");
-
 	return OK;
 }
 
