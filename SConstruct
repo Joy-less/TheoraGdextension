@@ -115,53 +115,68 @@ sources = (sources
 
 # LIBTHEORA SOURCES:
 sources = (sources
-    + Glob("#thirdparty/libtheora/bitpack.c")
-    + Glob("#thirdparty/libtheora/decinfo.c")
-    + Glob("#thirdparty/libtheora/decode.c")
-    + Glob("#thirdparty/libtheora/dequant.c")
-    + Glob("#thirdparty/libtheora/fragment.c")
-    + Glob("#thirdparty/libtheora/huffdec.c")
-    + Glob("#thirdparty/libtheora/idct.c")
-    + Glob("#thirdparty/libtheora/info.c")
-    + Glob("#thirdparty/libtheora/internal.c")
-    + Glob("#thirdparty/libtheora/quant.c")
-    + Glob("#thirdparty/libtheora/state.c")
+    + Glob("#thirdparty/libtheora/lib/bitpack.c")
+    + Glob("#thirdparty/libtheora/lib/decinfo.c")
+    + Glob("#thirdparty/libtheora/lib/decode.c")
+    + Glob("#thirdparty/libtheora/lib/dequant.c")
+    + Glob("#thirdparty/libtheora/lib/fragment.c")
+    + Glob("#thirdparty/libtheora/lib/huffdec.c")
+    + Glob("#thirdparty/libtheora/lib/idct.c")
+    + Glob("#thirdparty/libtheora/lib/info.c")
+    + Glob("#thirdparty/libtheora/lib/internal.c")
+    + Glob("#thirdparty/libtheora/lib/quant.c")
+    + Glob("#thirdparty/libtheora/lib/state.c")
 )
 if env["target"] == "editor":
     sources = (sources
-        + Glob("#thirdparty/libtheora/analyze.c")
-        + Glob("#thirdparty/libtheora/encfrag.c")
-        + Glob("#thirdparty/libtheora/encinfo.c")
-        + Glob("#thirdparty/libtheora/encode.c")
-        + Glob("#thirdparty/libtheora/enquant.c")
-        + Glob("#thirdparty/libtheora/fdct.c")
-        + Glob("#thirdparty/libtheora/huffenc.c")
-        + Glob("#thirdparty/libtheora/mathops.c")
-        + Glob("#thirdparty/libtheora/mcenc.c")
-        + Glob("#thirdparty/libtheora/rate.c")
-        + Glob("#thirdparty/libtheora/tokenize.c")
+        + Glob("#thirdparty/libtheora/lib/analyze.c")
+        + Glob("#thirdparty/libtheora/lib/encfrag.c")
+        + Glob("#thirdparty/libtheora/lib/encinfo.c")
+        + Glob("#thirdparty/libtheora/lib/encode.c")
+        + Glob("#thirdparty/libtheora/lib/enquant.c")
+        + Glob("#thirdparty/libtheora/lib/fdct.c")
+        + Glob("#thirdparty/libtheora/lib/huffenc.c")
+        + Glob("#thirdparty/libtheora/lib/mathops.c")
+        + Glob("#thirdparty/libtheora/lib/mcenc.c")
+        + Glob("#thirdparty/libtheora/lib/rate.c")
+        + Glob("#thirdparty/libtheora/lib/tokenize.c")
     )
 
 # Add architecture-specific optimizations (see https://github.com/godotengine/godot-cpp/blob/master/tools/godotcpp.py#L182)
 if env["arch"] in ["x86_32", "x86_64"]:
-    env.Append(CPPDEFINES=["OC_X86_ASM"])
-    sources = (sources
-        + Glob("#thirdparty/libtheora/x86/mmxfrag.c")
-        + Glob("#thirdparty/libtheora/x86/mmxidct.c")
-        + Glob("#thirdparty/libtheora/x86/mmxstate.c")
-        + Glob("#thirdparty/libtheora/x86/sse2idct.c")
-        + Glob("#thirdparty/libtheora/x86/x86cpu.c")
-        + Glob("#thirdparty/libtheora/x86/x86state.c")
-    )
-    if env["target"] == "editor":
+    if env.get("is_msvc", False):
         sources = (sources
-            + Glob("#thirdparty/libtheora/x86/mmxencfrag.c")
-            + Glob("#thirdparty/libtheora/x86/mmxfdct.c")
-            + Glob("#thirdparty/libtheora/x86/sse2encfrag.c")
-            + Glob("#thirdparty/libtheora/x86/sse2fdct.c")
-            + Glob("#thirdparty/libtheora/x86/x86enc.c")
-            + Glob("#thirdparty/libtheora/x86/x86enquant.c")
+            + Glob("#thirdparty/libtheora/lib/x86_vc/mmxfrag.c")
+            + Glob("#thirdparty/libtheora/lib/x86_vc/mmxidct.c")
+            + Glob("#thirdparty/libtheora/lib/x86_vc/mmxstate.c")
+            + Glob("#thirdparty/libtheora/lib/x86_vc/x86cpu.c")
+            + Glob("#thirdparty/libtheora/lib/x86_vc/x86state.c")
         )
+        if env["target"] == "editor":
+            sources = (sources
+                + Glob("#thirdparty/libtheora/lib/x86_vc/mmxencfrag.c")
+                + Glob("#thirdparty/libtheora/lib/x86_vc/mmxfdct.c")
+                + Glob("#thirdparty/libtheora/lib/x86_vc/x86enc.c")
+            )
+    else:
+        env.Append(CPPDEFINES=["OC_X86_ASM"])
+        sources = (sources
+            + Glob("#thirdparty/libtheora/lib/x86/mmxfrag.c")
+            + Glob("#thirdparty/libtheora/lib/x86/mmxidct.c")
+            + Glob("#thirdparty/libtheora/lib/x86/mmxstate.c")
+            + Glob("#thirdparty/libtheora/lib/x86/sse2idct.c")
+            + Glob("#thirdparty/libtheora/lib/x86/x86cpu.c")
+            + Glob("#thirdparty/libtheora/lib/x86/x86state.c")
+        )
+        if env["target"] == "editor":
+            sources = (sources
+                + Glob("#thirdparty/libtheora/lib/x86/mmxencfrag.c")
+                + Glob("#thirdparty/libtheora/lib/x86/mmxfdct.c")
+                + Glob("#thirdparty/libtheora/lib/x86/sse2encfrag.c")
+                + Glob("#thirdparty/libtheora/lib/x86/sse2fdct.c")
+                + Glob("#thirdparty/libtheora/lib/x86/x86enc.c")
+                + Glob("#thirdparty/libtheora/lib/x86/x86enquant.c")
+            )
 
 if env["target"] in ["editor", "template_debug"]:
     try:

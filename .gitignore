@@ -4,9 +4,9 @@
 
 # Ignore library files
 /bin/
-/project/addons/WebmGdextension/bin/**
-!project/addons/WebmGdextension/bin/WebmGdextension.gdextension
-!project/addons/WebmGdextension/bin/WebmGdextension.gdextension.uid
+/project/addons/TheoraGdextension/bin/**
+!project/addons/TheoraGdextension/bin/TheoraGdextension.gdextension
+!project/addons/TheoraGdextension/bin/TheoraGdextension.gdextension.uid
 
 # Ignore scons database
 .sconsign*.dblite
