@@ -63,6 +63,7 @@ elif env["arch"] == "x86_32":
 
 env.Append(CPPPATH=[
     "src/",
+    "src/editor/",
 
     # LIBOGG INCLUDES:
     "#thirdparty/libogg/",
@@ -79,6 +80,8 @@ env.Append(CPPPATH=[
 ])
 
 sources = Glob("src/*.cpp")
+if env["target"] == "editor":
+    sources += Glob("src/editor/*.cpp")
 
 # LIBOGG SOURCES:
 sources = (sources
@@ -112,6 +115,11 @@ sources = (sources
     + Glob("#thirdparty/libvorbis/vorbisfile.c")
     + Glob("#thirdparty/libvorbis/window.c")
 )
+if env["target"] == "editor":
+    sources = (sources
+        + Glob("#thirdparty/libvorbis/analysis.c")
+        + Glob("#thirdparty/libvorbis/vorbisenc.c")
+    )
 
 # LIBTHEORA SOURCES:
 sources = (sources
@@ -128,6 +136,7 @@ sources = (sources
     + Glob("#thirdparty/libtheora/lib/state.c")
 )
 if env["target"] == "editor":
+    env.Append(CPPDEFINES=["TOOLS_ENABLED"])
     sources = (sources
         + Glob("#thirdparty/libtheora/lib/analyze.c")
         + Glob("#thirdparty/libtheora/lib/encfrag.c")

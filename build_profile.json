@@ -3,6 +3,7 @@
         "AudioServer",
         "FileAccess",
         "ImageTexture",
+        "MovieWriter",
         "OS",
         "ProjectSettings",
         "ResourceFormatLoader",

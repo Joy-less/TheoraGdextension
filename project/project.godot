@@ -26,3 +26,7 @@ window/size/viewport_height=360
 [dotnet]
 
 project/assembly_name="OpusGdextension Example"
+
+[editor]
+
+movie_writer/movie_file="res://samples/MovieWriterExample.ogv"

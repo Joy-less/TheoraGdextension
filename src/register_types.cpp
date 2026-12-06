@@ -5,16 +5,30 @@
 #include "godot_cpp/core/defs.hpp"
 #include "godot_cpp/godot.hpp"
 #include "godot_cpp/classes/resource_loader.hpp"
+#include "godot_cpp/classes/movie_writer.hpp"
 
 #include "video_stream_theora_ext.h"
 #include "resource_format_loader_theora_ext.h"
+#ifdef TOOLS_ENABLED
+#include "editor/movie_writer_theora_ext.h"
+#endif
 
 using namespace godot;
 using namespace theora_gdextension;
 
 static Ref<ResourceFormatLoaderTheoraExt> resource_format_loader_theora_ext;
+#ifdef TOOLS_ENABLED
+static MovieWriterTheoraExt *writer_theora_ext = nullptr;
+#endif
 
 void initialize_theora_gdextension_module(ModuleInitializationLevel p_level) {
+	if (p_level == MODULE_INITIALIZATION_LEVEL_SERVERS) {
+#ifdef TOOLS_ENABLED
+		writer_theora_ext = memnew(MovieWriterTheoraExt);
+		MovieWriter::add_writer(writer_theora_ext);
+#endif
+	}
+
 	if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
 		GDREGISTER_CLASS(VideoStreamPlaybackTheoraExt);
 		GDREGISTER_CLASS(VideoStreamTheoraExt);
@@ -29,6 +43,13 @@ void uninitialize_theora_gdextension_module(ModuleInitializationLevel p_level) {
 	if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
 		ResourceLoader::get_singleton()->remove_resource_format_loader(resource_format_loader_theora_ext);
 		resource_format_loader_theora_ext.unref();
+	}
+
+	if (p_level == MODULE_INITIALIZATION_LEVEL_SERVERS) {
+#ifdef TOOLS_ENABLED
+		memdelete(writer_theora_ext);
+		writer_theora_ext = nullptr;
+#endif
 	}
 }
 
