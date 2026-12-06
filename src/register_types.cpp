@@ -6,29 +6,29 @@
 #include "godot_cpp/godot.hpp"
 #include "godot_cpp/classes/resource_loader.hpp"
 
-#include "video_stream_theora.h"
-#include "resource_format_loader_theora.h"
+#include "video_stream_theora_ext.h"
+#include "resource_format_loader_theora_ext.h"
 
 using namespace godot;
 using namespace theora_gdextension;
 
-static Ref<ResourceFormatLoaderTheora> resource_format_loader_theora;
+static Ref<ResourceFormatLoaderTheoraExt> resource_format_loader_theora_ext;
 
 void initialize_theora_gdextension_module(ModuleInitializationLevel p_level) {
 	if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
-		GDREGISTER_CLASS(VideoStreamPlaybackTheora);
-		GDREGISTER_CLASS(VideoStreamTheora);
-		GDREGISTER_CLASS(ResourceFormatLoaderTheora);
+		GDREGISTER_CLASS(VideoStreamPlaybackTheoraExt);
+		GDREGISTER_CLASS(VideoStreamTheoraExt);
+		GDREGISTER_CLASS(ResourceFormatLoaderTheoraExt);
 
-		resource_format_loader_theora.instantiate();
-		ResourceLoader::get_singleton()->add_resource_format_loader(resource_format_loader_theora, true);
+		resource_format_loader_theora_ext.instantiate();
+		ResourceLoader::get_singleton()->add_resource_format_loader(resource_format_loader_theora_ext, true);
 	}
 }
 
 void uninitialize_theora_gdextension_module(ModuleInitializationLevel p_level) {
 	if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
-		ResourceLoader::get_singleton()->remove_resource_format_loader(resource_format_loader_theora);
-		resource_format_loader_theora.unref();
+		ResourceLoader::get_singleton()->remove_resource_format_loader(resource_format_loader_theora_ext);
+		resource_format_loader_theora_ext.unref();
 	}
 }
 

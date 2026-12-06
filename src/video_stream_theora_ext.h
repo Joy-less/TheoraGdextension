@@ -13,8 +13,8 @@ using namespace godot;
 
 namespace theora_gdextension {
 
-class VideoStreamPlaybackTheora : public VideoStreamPlayback {
-	GDCLASS(VideoStreamPlaybackTheora, VideoStreamPlayback);
+class VideoStreamPlaybackTheoraExt : public VideoStreamPlayback {
+	GDCLASS(VideoStreamPlaybackTheoraExt, VideoStreamPlayback);
 
 	Image::Format format = Image::Format::FORMAT_L8;
 	PackedByteArray frame_data;
@@ -123,12 +123,12 @@ public:
 
 	virtual void _set_audio_track(int p_idx) override;
 
-	VideoStreamPlaybackTheora();
-	~VideoStreamPlaybackTheora();
+	VideoStreamPlaybackTheoraExt();
+	~VideoStreamPlaybackTheoraExt();
 };
 
-class VideoStreamTheora : public VideoStream {
-	GDCLASS(VideoStreamTheora, VideoStream);
+class VideoStreamTheoraExt : public VideoStream {
+	GDCLASS(VideoStreamTheoraExt, VideoStream);
 
 protected:
 	int audio_track = 0;
@@ -137,7 +137,7 @@ protected:
 
 public:
 	Ref<VideoStreamPlayback> _instantiate_playback() override {
-		Ref<VideoStreamPlaybackTheora> pb = memnew(VideoStreamPlaybackTheora);
+		Ref<VideoStreamPlaybackTheoraExt> pb = memnew(VideoStreamPlaybackTheoraExt);
 		pb->_set_audio_track(audio_track);
 		pb->set_file(get_file());
 		return pb;
@@ -145,7 +145,7 @@ public:
 
 	virtual void set_audio_track(int p_track) { audio_track = p_track; }
 
-	VideoStreamTheora() { audio_track = 0; }
+	VideoStreamTheoraExt() { audio_track = 0; }
 };
 
 };

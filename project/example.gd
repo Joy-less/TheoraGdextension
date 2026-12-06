@@ -1,7 +1,7 @@
 extends Node
 
 func _ready() -> void:
-	var stream1: VideoStreamWebm = load("res://samples/godot_engine_2025_showreel_480p.webm")
+	var stream1: VideoStreamTheoraExt = load("res://samples/godot_engine_2025_showreel_480p.ogv")
 	print(stream1.file)
 	
 	$VideoStreamPlayer.stream = stream1

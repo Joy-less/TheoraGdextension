@@ -1,4 +1,4 @@
-#include "video_stream_theora.h"
+#include "video_stream_theora_ext.h"
 
 #include "godot_cpp/classes/project_settings.hpp"
 #include "godot_cpp/classes/image.hpp"
@@ -7,7 +7,7 @@
 
 #include <yuv2rgb.h>
 
-int theora_gdextension::VideoStreamPlaybackTheora::buffer_data() {
+int theora_gdextension::VideoStreamPlaybackTheoraExt::buffer_data() {
 	char *buffer = ogg_sync_buffer(&oy, 4096);
 
 	uint64_t bytes = file->get_buffer((uint8_t *)buffer, 4096);
@@ -15,7 +15,7 @@ int theora_gdextension::VideoStreamPlaybackTheora::buffer_data() {
 	return bytes;
 }
 
-int theora_gdextension::VideoStreamPlaybackTheora::queue_page(ogg_page *page) {
+int theora_gdextension::VideoStreamPlaybackTheoraExt::queue_page(ogg_page *page) {
 	ogg_stream_pagein(&to, page);
 	if (to.e_o_s) {
 		theora_eos = true;
@@ -29,7 +29,7 @@ int theora_gdextension::VideoStreamPlaybackTheora::queue_page(ogg_page *page) {
 	return 0;
 }
 
-int theora_gdextension::VideoStreamPlaybackTheora::read_page(ogg_page *page) {
+int theora_gdextension::VideoStreamPlaybackTheoraExt::read_page(ogg_page *page) {
 	int ret = 0;
 
 	while (ret <= 0) {
@@ -45,7 +45,7 @@ int theora_gdextension::VideoStreamPlaybackTheora::read_page(ogg_page *page) {
 	return ret;
 }
 
-double theora_gdextension::VideoStreamPlaybackTheora::get_page_time(ogg_page *page) {
+double theora_gdextension::VideoStreamPlaybackTheoraExt::get_page_time(ogg_page *page) {
 	uint64_t granulepos = ogg_page_granulepos(page);
 	int page_serialno = ogg_page_serialno(page);
 	double page_time = -1;
@@ -61,7 +61,7 @@ double theora_gdextension::VideoStreamPlaybackTheora::get_page_time(ogg_page *pa
 }
 
 // Read one buffer worth of pages and feed them to the streams.
-int theora_gdextension::VideoStreamPlaybackTheora::feed_pages() {
+int theora_gdextension::VideoStreamPlaybackTheoraExt::feed_pages() {
 	int pages = 0;
 	ogg_page og;
 
@@ -83,7 +83,7 @@ int theora_gdextension::VideoStreamPlaybackTheora::feed_pages() {
 
 // Seek the video and audio streams simultaneously to find the granulepos where we should start decoding.
 // It will return the position where we should start reading pages, and the video and audio granulepos.
-int64_t theora_gdextension::VideoStreamPlaybackTheora::seek_streams(double p_time, int64_t &cur_video_granulepos, int64_t &cur_audio_granulepos) {
+int64_t theora_gdextension::VideoStreamPlaybackTheoraExt::seek_streams(double p_time, int64_t &cur_video_granulepos, int64_t &cur_audio_granulepos) {
 	// Backtracking less than this is probably a waste of time.
 	const int64_t min_seek = 512 * 1024;
 	int64_t target_video_granulepos;
@@ -202,7 +202,7 @@ int64_t theora_gdextension::VideoStreamPlaybackTheora::seek_streams(double p_tim
 	return seek_pos;
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::video_write(th_ycbcr_buffer yuv) {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::video_write(th_ycbcr_buffer yuv) {
 	uint8_t *w = frame_data.ptrw();
 	char *dst = (char *)w;
 	uint32_t y_offset = region.position.y * yuv[0].stride + region.position.x;
@@ -223,7 +223,7 @@ void theora_gdextension::VideoStreamPlaybackTheora::video_write(th_ycbcr_buffer 
 	texture->update(img); // Zero-copy send to rendering server.
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::clear() {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::clear() {
 	if (!file.is_null()) {
 		file.unref();
 	}
@@ -250,7 +250,7 @@ void theora_gdextension::VideoStreamPlaybackTheora::clear() {
 	vorbis_eos = false;
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::find_streams(th_setup_info *&ts) {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::find_streams(th_setup_info *&ts) {
 	ogg_stream_state test;
 	ogg_packet op;
 	ogg_page og;
@@ -302,7 +302,7 @@ void theora_gdextension::VideoStreamPlaybackTheora::find_streams(th_setup_info *
 	}
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::read_headers(th_setup_info *&ts) {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::read_headers(th_setup_info *&ts) {
 	ogg_packet op;
 	int theora_header_packets = 1;
 	int vorbis_header_packets = 1;
@@ -340,7 +340,7 @@ void theora_gdextension::VideoStreamPlaybackTheora::read_headers(th_setup_info *
 	has_audio = vorbis_header_packets == 3;
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::set_file(const String &p_file) {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::set_file(const String &p_file) {
 	ERR_FAIL_COND(playing);
 	th_setup_info *ts = nullptr;
 
@@ -459,18 +459,18 @@ void theora_gdextension::VideoStreamPlaybackTheora::set_file(const String &p_fil
 	_seek(0);
 }
 
-double theora_gdextension::VideoStreamPlaybackTheora::get_time() const {
+double theora_gdextension::VideoStreamPlaybackTheoraExt::get_time() const {
 	// FIXME: AudioServer output latency was fixed in af9bb0e, previously it used to
 	// systematically return 0. Now that it gives a proper latency, it broke this
 	// code where the delay compensation likely never really worked.
 	return time - /* AudioServer::get_singleton()->get_output_latency() - */ delay_compensation;
 }
 
-Ref<Texture2D> theora_gdextension::VideoStreamPlaybackTheora::_get_texture() const {
+Ref<Texture2D> theora_gdextension::VideoStreamPlaybackTheoraExt::_get_texture() const {
 	return texture;
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::_update(double p_delta) {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::_update(double p_delta) {
 	if (file.is_null()) {
 		return;
 	}
@@ -587,7 +587,7 @@ void theora_gdextension::VideoStreamPlaybackTheora::_update(double p_delta) {
 	}
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::_play() {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::_play() {
 	if (playing) {
 		return;
 	}
@@ -597,32 +597,32 @@ void theora_gdextension::VideoStreamPlaybackTheora::_play() {
 	delay_compensation /= 1000.0;
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::_stop() {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::_stop() {
 	playing = false;
 	_seek(0);
 }
 
-bool theora_gdextension::VideoStreamPlaybackTheora::_is_playing() const {
+bool theora_gdextension::VideoStreamPlaybackTheoraExt::_is_playing() const {
 	return playing;
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::_set_paused(bool p_paused) {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::_set_paused(bool p_paused) {
 	paused = p_paused;
 }
 
-bool theora_gdextension::VideoStreamPlaybackTheora::_is_paused() const {
+bool theora_gdextension::VideoStreamPlaybackTheoraExt::_is_paused() const {
 	return paused;
 }
 
-double theora_gdextension::VideoStreamPlaybackTheora::_get_length() const {
+double theora_gdextension::VideoStreamPlaybackTheoraExt::_get_length() const {
 	return stream_length;
 }
 
-double theora_gdextension::VideoStreamPlaybackTheora::_get_playback_position() const {
+double theora_gdextension::VideoStreamPlaybackTheoraExt::_get_playback_position() const {
 	return get_time();
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::_seek(double p_time) {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::_seek(double p_time) {
 	if (file.is_null()) {
 		return;
 	}
@@ -742,24 +742,24 @@ void theora_gdextension::VideoStreamPlaybackTheora::_seek(double p_time) {
 	}
 }
 
-int theora_gdextension::VideoStreamPlaybackTheora::_get_channels() const {
+int theora_gdextension::VideoStreamPlaybackTheoraExt::_get_channels() const {
 	return vi.channels;
 }
 
-void theora_gdextension::VideoStreamPlaybackTheora::_set_audio_track(int p_idx) {
+void theora_gdextension::VideoStreamPlaybackTheoraExt::_set_audio_track(int p_idx) {
 	audio_track = p_idx;
 }
 
-int theora_gdextension::VideoStreamPlaybackTheora::_get_mix_rate() const {
+int theora_gdextension::VideoStreamPlaybackTheoraExt::_get_mix_rate() const {
 	return vi.rate;
 }
 
-theora_gdextension::VideoStreamPlaybackTheora::VideoStreamPlaybackTheora() {
+theora_gdextension::VideoStreamPlaybackTheoraExt::VideoStreamPlaybackTheoraExt() {
 	texture.instantiate();
 }
 
-theora_gdextension::VideoStreamPlaybackTheora::~VideoStreamPlaybackTheora() {
+theora_gdextension::VideoStreamPlaybackTheoraExt::~VideoStreamPlaybackTheoraExt() {
 	clear();
 }
 
-void theora_gdextension::VideoStreamTheora::_bind_methods() {}
+void theora_gdextension::VideoStreamTheoraExt::_bind_methods() {}

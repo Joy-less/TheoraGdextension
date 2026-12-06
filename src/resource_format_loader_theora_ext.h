@@ -6,10 +6,10 @@ using namespace godot;
 
 namespace theora_gdextension {
 
-class ResourceFormatLoaderTheora : public ResourceFormatLoader {
-	GDCLASS(ResourceFormatLoaderTheora, ResourceFormatLoader);
+class ResourceFormatLoaderTheoraExt : public ResourceFormatLoader {
+	GDCLASS(ResourceFormatLoaderTheoraExt, ResourceFormatLoader);
 
-	const StringName SNAME_VideoStreamTheora = "VideoStreamTheora";
+	const StringName SNAME_VideoStreamTheoraExt = "VideoStreamTheoraExt";
 
 protected:
 	static void _bind_methods() {}
@@ -20,7 +20,7 @@ public:
 	String _get_resource_type(const String &p_path) const override;
 	Variant _load(const String &p_path, const String &p_original_path, bool p_use_sub_threads, int32_t p_cache_mode) const override;
 
-	ResourceFormatLoaderTheora() {}
+	ResourceFormatLoaderTheoraExt() {}
 };
 
 };
